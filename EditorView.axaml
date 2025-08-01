@@ -1,0 +1,101 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:WorldNeko"
+             xmlns:funcs="clr-namespace:WorldNeko.Nodes.DensityFunction"
+             xmlns:nodify="https://miroiu.github.io/nodify"
+             x:DataType="local:EditorViewModel"
+             d:DataContext="{d:DesignInstance Type=local:EditorViewModel}"
+             mc:Ignorable="d" 
+             d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="WorldNeko.EditorView">
+    
+    <UserControl.Resources>
+        
+        <local:StartCommandConverter x:Key="StartCommandConverter"/>
+        <local:FinishCommandConverter x:Key="FinishCommandConverter"/>
+        
+        <DataTemplate x:Key="ConnectionTemplate"
+                      x:DataType="{x:Type local:ConnectionViewModel}">
+            <nodify:Connection Source="{Binding Output.Anchor}"
+                                      Target="{Binding Input.Anchor}" />
+        </DataTemplate>
+        
+        
+        <DataTemplate x:Key="PendingConnectionTemplate"
+                      x:DataType="{x:Type local:PendingConnectionViewModel}"
+                      >
+            <nodify:PendingConnection IsVisible="{Binding IsVisible}"
+                                      Source="{Binding Source, Mode=OneWayToSource}"
+                                      Target="{Binding Target, Mode=OneWayToSource}"
+                                      TargetAnchor="{Binding TargetLocation, Mode=OneWayToSource}"
+                                      StartedCommand="{Binding DataContext, Converter={StaticResource StartCommandConverter}, RelativeSource={RelativeSource AncestorType={x:Type nodify:NodifyEditor}}}"
+                                      CompletedCommand="{Binding DataContext, Converter={StaticResource FinishCommandConverter}, RelativeSource={RelativeSource AncestorType={x:Type nodify:NodifyEditor}}}"
+                                      >
+                </nodify:PendingConnection>
+        </DataTemplate>
+    </UserControl.Resources>
+    
+    <nodify:NodifyEditor x:Name="Editor" Background="Black"
+                         DataContext="{Binding DensityFunctionCal}"
+                         ItemsSource="{Binding DensityFunctions}"
+                         Connections="{Binding Connections}"
+                         SelectedItems="{Binding SelectedDensityFunctions}"
+                         ConnectionTemplate="{StaticResource ConnectionTemplate}"
+                         PendingConnection="{Binding PendingConnection}"
+                         PendingConnectionTemplate="{StaticResource PendingConnectionTemplate}"
+                         DisconnectConnectorCommand="{Binding DisconnectConnectorCommand}">
+        <nodify:NodifyEditor.Resources>
+            <ControlTheme TargetType="{x:Type nodify:NodeInput}" x:Key="{x:Type nodify:NodeInput}"
+                          BasedOn="{StaticResource {x:Type nodify:NodeInput}}"
+                          x:DataType="{x:Type local:ConnectorViewModel}">
+                <Setter Property="Header"
+                        Value="{Binding}" />
+                <Setter Property="IsConnected"
+                        Value="{Binding IsConnected}" />
+                <Setter Property="Anchor"
+                        Value="{Binding Anchor, Mode=OneWayToSource}" />
+                <Setter Property="HeaderTemplate">
+                    <Setter.Value>
+                        <DataTemplate DataType="{x:Type local:ConnectorViewModel}">
+                            <TextBlock Text="{Binding Title}"
+                                       Margin="0 5 0 0"
+                                       VerticalAlignment="Center"/>
+                        </DataTemplate>
+                    </Setter.Value>
+                </Setter>
+            </ControlTheme>
+            
+            <ControlTheme TargetType="{x:Type nodify:NodeOutput}" x:Key="{x:Type nodify:NodeOutput}"
+                          BasedOn="{StaticResource {x:Type nodify:NodeOutput}}"
+                          x:DataType="{x:Type local:ConnectorViewModel}">
+                <Setter Property="Header"
+                        Value="{Binding}" />
+                <Setter Property="IsConnected"
+                        Value="{Binding IsConnected}" />
+                <Setter Property="Anchor"
+                        Value="{Binding Anchor, Mode=OneWayToSource}"/>
+                <Setter Property="HeaderTemplate">
+                    <Setter.Value>
+                        <DataTemplate DataType="{x:Type local:ConnectorViewModel}">
+                            <TextBlock Text="{Binding Title}"
+                                       Margin="0 5 0 0"
+                                       VerticalAlignment="Center"/>
+                        </DataTemplate>
+                    </Setter.Value>
+                </Setter>
+            </ControlTheme>
+        </nodify:NodifyEditor.Resources>
+        
+        <nodify:NodifyEditor.DataTemplates>
+            <DataTemplate DataType="{x:Type funcs:DFViewModel}">
+                <nodify:Node Header="{Binding Title}"
+                             Input="{Binding Input}"
+                             Output="{Binding Output}">
+                    
+                </nodify:Node>
+            </DataTemplate>
+        </nodify:NodifyEditor.DataTemplates>
+    </nodify:NodifyEditor>
+</UserControl>

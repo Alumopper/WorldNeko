@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:nodify="https://miroiu.github.io/nodify"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="WorldNeko.Nodes.DensityFunction.NormalFunction">
+    <nodify:Node x:Name="Node">
+        <nodify:Node.InputConnectorTemplate>
+            <DataTemplate DataType="{x:Type sys:String}">
+                <nodify:NodeInput Header="{Binding}"></nodify:NodeInput>
+            </DataTemplate>
+        </nodify:Node.InputConnectorTemplate>
+        <nodify:Node.OutputConnectorTemplate>
+            <DataTemplate DataType="{x:Type sys:String}">
+                <nodify:NodeOutput Header="{Binding}"></nodify:NodeOutput>
+            </DataTemplate>
+        </nodify:Node.OutputConnectorTemplate>
+    </nodify:Node>
+</UserControl>
