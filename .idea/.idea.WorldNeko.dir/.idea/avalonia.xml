@@ -3,7 +3,17 @@
   <component name="AvaloniaProject">
     <option name="projectPerEditor">
       <map>
+        <entry key="EditorView.axaml" value="WorldNeko.csproj" />
         <entry key="MainWindow.axaml" value="WorldNeko.csproj" />
+        <entry key="Nodes/DensityFunction/NormalFunction.axaml" value="WorldNeko.csproj" />
+        <entry key="NormalFunctionNode.axaml" value="WorldNeko.csproj" />
+        <entry key="Themes/Brushes.axaml" value="WorldNeko.csproj" />
+        <entry key="Themes/Controls.axaml" value="WorldNeko.csproj" />
+        <entry key="Themes/Dark.axaml" value="WorldNeko.csproj" />
+        <entry key="Themes/Generic.axaml" value="WorldNeko.csproj" />
+        <entry key="Themes/Icons.axaml" value="WorldNeko.csproj" />
+        <entry key="Themes/Light.axaml" value="WorldNeko.csproj" />
+        <entry key="Themes/Nodify.axaml" value="WorldNeko.csproj" />
       </map>
     </option>
   </component>

@@ -5,6 +5,7 @@
              xmlns:local="clr-namespace:WorldNeko"
              xmlns:funcs="clr-namespace:WorldNeko.Nodes.DensityFunction"
              xmlns:nodify="https://miroiu.github.io/nodify"
+             xmlns:system="clr-namespace:System;assembly=System.Runtime"
              x:DataType="local:EditorViewModel"
              d:DataContext="{d:DesignInstance Type=local:EditorViewModel}"
              mc:Ignorable="d" 
@@ -12,14 +13,17 @@
              x:Class="WorldNeko.EditorView">
     
     <UserControl.Resources>
-        
         <local:StartCommandConverter x:Key="StartCommandConverter"/>
         <local:FinishCommandConverter x:Key="FinishCommandConverter"/>
+        <local:StringToDoubleConverter x:Key="StringToDoubleConverter"/>
+        <local:StringToIntConverter x:Key="StringToIntConverter"/>
         
         <DataTemplate x:Key="ConnectionTemplate"
                       x:DataType="{x:Type local:ConnectionViewModel}">
             <nodify:Connection Source="{Binding Output.Anchor}"
-                                      Target="{Binding Input.Anchor}" />
+                               Target="{Binding Input.Anchor}" 
+                               Stroke="{Binding Output.ConnectorColor}"
+                               Fill="{Binding Output.ConnectorColor}"/>
         </DataTemplate>
         
         
@@ -32,70 +36,181 @@
                                       TargetAnchor="{Binding TargetLocation, Mode=OneWayToSource}"
                                       StartedCommand="{Binding DataContext, Converter={StaticResource StartCommandConverter}, RelativeSource={RelativeSource AncestorType={x:Type nodify:NodifyEditor}}}"
                                       CompletedCommand="{Binding DataContext, Converter={StaticResource FinishCommandConverter}, RelativeSource={RelativeSource AncestorType={x:Type nodify:NodifyEditor}}}"
+                                      Stroke="{Binding Source.ConnectorColor}"
                                       >
                 </nodify:PendingConnection>
         </DataTemplate>
+        
+        
+        <ControlTheme x:Key="ItemContainerStyle"
+                      TargetType="{x:Type nodify:ItemContainer}"
+                      BasedOn="{StaticResource {x:Type nodify:ItemContainer}}"
+                      x:DataType="{x:Type local:DFViewModel}">
+            <Setter Property="Location"
+                    Value="{Binding Location}" />
+            <Setter Property="IsSelected"
+                    Value="{Binding IsSelected}" />
+            <Setter Property="ActualSize"
+                    Value="{Binding Size, Mode=OneWayToSource}" />
+            <Setter Property="BorderThickness"
+                    Value="2" />
+        </ControlTheme>
     </UserControl.Resources>
     
-    <nodify:NodifyEditor x:Name="Editor" Background="Black"
+    <Grid>
+        <nodify:NodifyEditor x:Name="Editor"
+                         Background="#333337"
                          DataContext="{Binding DensityFunctionCal}"
-                         ItemsSource="{Binding DensityFunctions}"
+                         ItemsSource="{Binding Nodes}"
                          Connections="{Binding Connections}"
-                         SelectedItems="{Binding SelectedDensityFunctions}"
+                         SelectedItems="{Binding SelectedNodes}"
                          ConnectionTemplate="{StaticResource ConnectionTemplate}"
                          PendingConnection="{Binding PendingConnection}"
                          PendingConnectionTemplate="{StaticResource PendingConnectionTemplate}"
-                         DisconnectConnectorCommand="{Binding DisconnectConnectorCommand}">
-        <nodify:NodifyEditor.Resources>
-            <ControlTheme TargetType="{x:Type nodify:NodeInput}" x:Key="{x:Type nodify:NodeInput}"
-                          BasedOn="{StaticResource {x:Type nodify:NodeInput}}"
-                          x:DataType="{x:Type local:ConnectorViewModel}">
-                <Setter Property="Header"
-                        Value="{Binding}" />
-                <Setter Property="IsConnected"
-                        Value="{Binding IsConnected}" />
-                <Setter Property="Anchor"
-                        Value="{Binding Anchor, Mode=OneWayToSource}" />
-                <Setter Property="HeaderTemplate">
-                    <Setter.Value>
-                        <DataTemplate DataType="{x:Type local:ConnectorViewModel}">
-                            <TextBlock Text="{Binding Title}"
-                                       Margin="0 5 0 0"
-                                       VerticalAlignment="Center"/>
-                        </DataTemplate>
-                    </Setter.Value>
-                </Setter>
-            </ControlTheme>
+                         DisconnectConnectorCommand="{Binding DisconnectConnectorCommand}"
+                         ItemContainerTheme="{StaticResource ItemContainerStyle}"
+                         >
+            <nodify:NodifyEditor.Resources>
+                <ControlTheme TargetType="{x:Type nodify:NodeInput}" x:Key="{x:Type nodify:NodeInput}"
+                              BasedOn="{StaticResource {x:Type nodify:NodeInput}}"
+                              x:DataType="{x:Type local:ConnectorViewModel}">
+                    <Setter Property="Header"
+                            Value="{Binding}" />
+                    <Setter Property="IsConnected"
+                            Value="{Binding IsConnected}" />
+                    <Setter Property="Anchor"
+                            Value="{Binding Anchor, Mode=OneWayToSource}" />
+                    <Setter Property="Foreground"
+                            Value="{Binding ConnectorColor}"/>
+                    <Setter Property="BorderBrush" 
+                            Value="{Binding ConnectorColor}"/>
+                    <Setter Property="HeaderTemplate">
+                        <Setter.Value>
+                            <DataTemplate DataType="{x:Type local:ConnectorViewModel}">
+                                <TextBlock Text="{Binding Title}"
+                                           Margin="0 5 0 0"
+                                           VerticalAlignment="Center"/>
+                            </DataTemplate>
+                        </Setter.Value>
+                    </Setter>
+                    <Setter Property="ConnectorTemplate">
+                        <Setter.Value>
+                             <ControlTemplate TargetType="TemplatedControl">
+                                 <Ellipse Width="14"
+                                          Height="14"
+                                          Stroke="{TemplateBinding BorderBrush}"
+                                          Fill="{TemplateBinding Background}"
+                                          StrokeThickness="2"/>
+                             </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </ControlTheme>
+                
+                <ControlTheme TargetType="{x:Type nodify:NodeOutput}" x:Key="{x:Type nodify:NodeOutput}"
+                              BasedOn="{StaticResource {x:Type nodify:NodeOutput}}"
+                              x:DataType="{x:Type local:ConnectorViewModel}">
+                    <Setter Property="Header"
+                            Value="{Binding}" />
+                    <Setter Property="IsConnected"
+                            Value="{Binding IsConnected}" />
+                    <Setter Property="Anchor"
+                            Value="{Binding Anchor, Mode=OneWayToSource}"/>
+                    <Setter Property="Foreground"
+                            Value="{Binding ConnectorColor}"/>
+                    <Setter Property="BorderBrush"
+                            Value="{Binding ConnectorColor}"/>
+                    <Setter Property="HeaderTemplate">
+                        <Setter.Value>
+                            <DataTemplate DataType="{x:Type local:ConnectorViewModel}">
+                                <TextBlock Text="{Binding Title}"
+                                           Margin="0 5 0 0"
+                                           VerticalAlignment="Center"/>
+                            </DataTemplate>
+                        </Setter.Value>
+                    </Setter>
+                    <Setter Property="ConnectorTemplate">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="TemplatedControl">
+                                <Ellipse Width="14"
+                                         Height="14"
+                                         Stroke="{TemplateBinding BorderBrush}"
+                                         Fill="{TemplateBinding Background}"
+                                         StrokeThickness="2"/>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </ControlTheme>
+                
+                <ControlTheme TargetType="{x:Type nodify:Connection}" x:Key="{x:Type nodify:Connection}"
+                              BasedOn="{StaticResource {x:Type nodify:Connection}}"
+                              x:DataType="{x:Type local:ConnectionViewModel}">
+                    <Setter Property="Stroke" Value="{Binding }"/>
+                </ControlTheme>
+            </nodify:NodifyEditor.Resources>
+            <nodify:NodifyEditor.DataTemplates>
+                <DataTemplate DataType="{x:Type local:DFViewModel}">
+                    <nodify:Node Header="{Binding Title}"
+                                 Input="{Binding Input}"
+                                 Output="{Binding Output}"
+                                 HeaderBrush="{Binding NodeColor}">
+                    </nodify:Node>
+                </DataTemplate>
+                
+                <DataTemplate DataType="{x:Type local:IntViewModel}">
+                    <nodify:Node Header="{Binding Title}"
+                                 Input="{Binding Input}"
+                                 Output="{Binding Output}"
+                                 HeaderBrush="{Binding NodeColor}">
+                        <TextBox Text="{Binding Value, Converter={StaticResource StringToIntConverter}}"/>
+                    </nodify:Node>
+                </DataTemplate>
+                
+                <DataTemplate DataType="{x:Type local:DoubleViewModel}">
+                    <nodify:Node Header="{Binding Title}"
+                                 Input="{Binding Input}"
+                                 Output="{Binding Output}"
+                                 HeaderBrush="{Binding NodeColor}">
+                        <TextBox Text="{Binding Value, Converter={StaticResource StringToDoubleConverter}}"/>
+                    </nodify:Node>
+                </DataTemplate>
+                
+                <DataTemplate DataType="{x:Type local:StringViewModel}">
+                    <nodify:Node Header="{Binding Title}"
+                                 Input="{Binding Input}"
+                                 Output="{Binding Output}"
+                                 HeaderBrush="{Binding NodeColor}">
+                        <TextBox Text="{Binding Value}"/>
+                    </nodify:Node>
+                </DataTemplate>
+                
+                <DataTemplate DataType="{x:Type local:WorldgenViewModel}">
+                    <nodify:Node Header="{Binding Title}"
+                                 Input="{Binding Input}"
+                                 Output="{Binding Output}"
+                                 HeaderBrush="{Binding NodeColor}">
+                    </nodify:Node>
+                </DataTemplate>
+            </nodify:NodifyEditor.DataTemplates>
             
-            <ControlTheme TargetType="{x:Type nodify:NodeOutput}" x:Key="{x:Type nodify:NodeOutput}"
-                          BasedOn="{StaticResource {x:Type nodify:NodeOutput}}"
-                          x:DataType="{x:Type local:ConnectorViewModel}">
-                <Setter Property="Header"
-                        Value="{Binding}" />
-                <Setter Property="IsConnected"
-                        Value="{Binding IsConnected}" />
-                <Setter Property="Anchor"
-                        Value="{Binding Anchor, Mode=OneWayToSource}"/>
-                <Setter Property="HeaderTemplate">
-                    <Setter.Value>
-                        <DataTemplate DataType="{x:Type local:ConnectorViewModel}">
-                            <TextBlock Text="{Binding Title}"
-                                       Margin="0 5 0 0"
-                                       VerticalAlignment="Center"/>
-                        </DataTemplate>
-                    </Setter.Value>
-                </Setter>
-            </ControlTheme>
-        </nodify:NodifyEditor.Resources>
-        
-        <nodify:NodifyEditor.DataTemplates>
-            <DataTemplate DataType="{x:Type funcs:DFViewModel}">
-                <nodify:Node Header="{Binding Title}"
-                             Input="{Binding Input}"
-                             Output="{Binding Output}">
-                    
-                </nodify:Node>
-            </DataTemplate>
-        </nodify:NodifyEditor.DataTemplates>
-    </nodify:NodifyEditor>
+            <nodify:NodifyEditor.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="添加常量节点">
+                        <MenuItem Header="string" Click="AddConstNode_OnClick"/>
+                        <MenuItem Header="int" Click="AddConstNode_OnClick"/>
+                        <MenuItem Header="double" Click="AddConstNode_OnClick"/>
+                    </MenuItem>
+                    <MenuItem Header="添加密度函数" ItemsSource="{Binding DFNodeTypes}">
+                        <MenuItem.ItemTemplate>
+                            <DataTemplate x:DataType="{x:Type system:String}">
+                                <MenuItem Header="{Binding}" Click="AddDFNode_OnClick"/>
+                            </DataTemplate>
+                        </MenuItem.ItemTemplate>
+                    </MenuItem>
+                    <MenuItem Header="导出为Json" Click="ExportJson_OnClick"></MenuItem>
+                </ContextMenu>
+            </nodify:NodifyEditor.ContextMenu>
+        </nodify:NodifyEditor>
+    </Grid>
+    
+    
 </UserControl>

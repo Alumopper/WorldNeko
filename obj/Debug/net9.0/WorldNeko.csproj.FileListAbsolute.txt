@@ -78,3 +78,4 @@ G:\AST\WorldNeko\obj\Debug\net9.0\refint\WorldNeko.dll
 G:\AST\WorldNeko\obj\Debug\net9.0\WorldNeko.pdb
 G:\AST\WorldNeko\obj\Debug\net9.0\WorldNeko.genruntimeconfig.cache
 G:\AST\WorldNeko\obj\Debug\net9.0\ref\WorldNeko.dll
+G:\AST\WorldNeko\obj\Debug\net9.0\WorldNeko.sourcelink.json

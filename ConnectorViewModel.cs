@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Avalonia;
+using Avalonia.Media;
 using WorldNeko.Nodes.DensityFunction;
 using WorldNeko.Util;
 
@@ -7,6 +8,12 @@ namespace WorldNeko;
 
 public class ConnectorViewModel: ObservableObject
 {
+    private Brush? _connectorColor;
+    public Brush? ConnectorColor
+    {
+        get => _connectorColor;
+        set => SetProperty(ref _connectorColor, value);
+    }
     
     private string? _title;
     public string? Title
@@ -44,12 +51,14 @@ public class ConnectorViewModel: ObservableObject
         set => SetProperty(ref _anchor, value);
     }
 
-    private DFViewModel _densityFunction = default!;
-    public DFViewModel DensityFunction
+    private NodeViewModel _node = default!;
+    public NodeViewModel Node
     {
-        get => _densityFunction;
-        set => SetProperty(ref _densityFunction, value);
+        get => _node;
+        set => SetProperty(ref _node, value);
     }
+
+    public FunctionArgType[] AcceptedType = [];
 
     public List<ConnectorViewModel> ValueObservers { get; } = [];
 }

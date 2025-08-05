@@ -29,6 +29,3 @@ build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
 
 [G:/AST/WorldNeko/MainWindow.axaml]
 build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
-
-[G:/AST/WorldNeko/Nodes/DensityFunction/NormalFunction.axaml]
-build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
